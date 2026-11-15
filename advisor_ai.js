@@ -172,38 +172,132 @@
         return { sendQuestion };
     }
 
-    async function loadLiveHighlights(containerEl, stampEl, askCallback, retried) {
-        if (!containerEl) return;
-        try {
-            const resp = await fetch(`${GATEWAY_BASE}/api/highlights`);
-            const data = await resp.json();
-            if (stampEl && data.updated_at) {
-                stampEl.textContent = "更新：" + data.updated_at;
-            }
-            if (!data.groups || !data.groups.length) {
-                if (!retried) {
-                    setTimeout(() => loadLiveHighlights(containerEl, stampEl, askCallback, true), 2500);
-                }
-                return;
-            }
-            containerEl.innerHTML = "";
-            data.groups.forEach((g) => {
-                (g.headlines || []).slice(0, 3).forEach((h) => {
-                    const item = document.createElement("div");
-                    item.className = "news-live-item";
-                    item.innerHTML = `<span class="news-live-cat">${escapeHtml(g.category)}</span>${escapeHtml(h.title)}`;
-                    item.title = "點擊讓 AI 為您深度解析這則財經時事的市場重點與啟示";
-                    item.addEventListener("click", () => {
-                        if (askCallback) {
-                            askCallback(`請幫我解析這則最新財經新聞：「${h.title}」，背後的市場關鍵重點以及對投資人有哪些觀察與啟示？`);
-                        }
-                    });
-                    containerEl.appendChild(item);
-                });
+    // ── 即時財經焦點：保證顧客一定有可點選的選項 ──
+    // 1) 有上次成功的新聞快取 → 立即顯示（回訪顧客秒開）
+    // 2) 3 秒內沒有資料 → 先顯示「精選市場主題」，一樣可以點選詢問 AI
+    // 3) 背景持續重試（含逾時），Cloud Run 冷啟動完成後自動換成即時新聞
+    const HIGHLIGHTS_CACHE_KEY = "sinopac_evonne_highlights_cache_v1";
+    const HIGHLIGHTS_CACHE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+    const FALLBACK_DELAY_MS = 3000;
+    const FETCH_TIMEOUT_MS = 8000;
+    const RETRY_DELAYS_MS = [2000, 4000, 8000, 15000, 30000];
+
+    const FALLBACK_TOPICS = [
+        { category: "美股", title: "美股四大指數最新走勢與市場焦點" },
+        { category: "聯準會", title: "聯準會利率政策最新動向與降息預期" },
+        { category: "台股", title: "台股加權指數與外資買賣超動向" },
+        { category: "AI 產業", title: "AI 與半導體供應鏈最新消息" },
+        { category: "ETF", title: "熱門台股 ETF（0050、00878）近期表現" },
+        { category: "匯率", title: "新台幣與美元匯率走勢" },
+        { category: "債券", title: "美債殖利率變化與債券市場" },
+        { category: "國際", title: "地緣政治與油價對全球市場的影響" },
+    ];
+
+    function fetchWithTimeout(url, ms) {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = setTimeout(() => ctrl && ctrl.abort(), ms);
+        return fetch(url, ctrl ? { signal: ctrl.signal } : {}).finally(() => clearTimeout(timer));
+    }
+
+    function groupsToItems(groups) {
+        const items = [];
+        (groups || []).forEach((g) => {
+            (g.headlines || []).slice(0, 3).forEach((h) => {
+                if (h && h.title) items.push({ category: g.category, title: h.title });
             });
+        });
+        return items;
+    }
+
+    function readHighlightsCache() {
+        try {
+            const raw = localStorage.getItem(HIGHLIGHTS_CACHE_KEY);
+            if (!raw) return null;
+            const c = JSON.parse(raw);
+            if (!c || !c.saved || Date.now() - c.saved > HIGHLIGHTS_CACHE_MAX_AGE_MS) return null;
+            return groupsToItems(c.groups).length ? c : null;
         } catch (e) {
-            containerEl.innerHTML = '<div class="news-live-item">點擊右側對話框可直接詢問「最新全球與台灣財經新聞重點」！</div>';
+            return null;
         }
+    }
+
+    function writeHighlightsCache(data) {
+        try {
+            localStorage.setItem(HIGHLIGHTS_CACHE_KEY, JSON.stringify({
+                saved: Date.now(),
+                updated_at: data.updated_at || "",
+                groups: data.groups,
+            }));
+        } catch (e) { /* 無痕模式等無法寫入時略過 */ }
+    }
+
+    function renderHighlightItems(containerEl, items, askCallback, promptBuilder, hint) {
+        containerEl.innerHTML = "";
+        items.forEach((it) => {
+            const item = document.createElement("div");
+            item.className = "news-live-item";
+            item.innerHTML = `<span class="news-live-cat">${escapeHtml(it.category)}</span>${escapeHtml(it.title)}`;
+            item.title = hint;
+            item.addEventListener("click", () => {
+                if (askCallback) askCallback(promptBuilder(it));
+            });
+            containerEl.appendChild(item);
+        });
+    }
+
+    function loadLiveHighlights(containerEl, stampEl, askCallback) {
+        if (!containerEl) return;
+        const setStamp = (t) => { if (stampEl) stampEl.textContent = t; };
+        const newsPrompt = (it) => `請幫我解析這則最新財經新聞：「${it.title}」，背後的市場關鍵重點以及對投資人有哪些觀察與啟示？`;
+        const topicPrompt = (it) => `請幫我整理當下最新的「${it.title}」重點，以及對投資人有哪些觀察與啟示？`;
+        const newsHint = "點擊讓 AI 為您深度解析這則財經時事的市場重點與啟示";
+        const topicHint = "點擊讓 AI 為您整理這個主題的最新重點";
+
+        let liveLoaded = false;
+        let showingOptions = false;
+
+        function showFallback(stampText) {
+            renderHighlightItems(containerEl, FALLBACK_TOPICS, askCallback, topicPrompt, topicHint);
+            setStamp(stampText);
+            showingOptions = true;
+        }
+
+        const cached = readHighlightsCache();
+        if (cached) {
+            renderHighlightItems(containerEl, groupsToItems(cached.groups), askCallback, newsPrompt, newsHint);
+            setStamp("更新：" + cached.updated_at);
+            showingOptions = true;
+        }
+
+        const fallbackTimer = setTimeout(() => {
+            if (!liveLoaded && !showingOptions) showFallback("精選主題・新聞同步中");
+        }, FALLBACK_DELAY_MS);
+
+        let attempt = 0;
+        async function tryFetch() {
+            try {
+                const resp = await fetchWithTimeout(`${GATEWAY_BASE}/api/highlights`, FETCH_TIMEOUT_MS);
+                if (!resp.ok) throw new Error("HTTP " + resp.status);
+                const data = await resp.json();
+                const items = groupsToItems(data.groups);
+                if (!items.length) throw new Error("empty highlights");
+                liveLoaded = true;
+                clearTimeout(fallbackTimer);
+                renderHighlightItems(containerEl, items, askCallback, newsPrompt, newsHint);
+                setStamp("更新：" + (data.updated_at || ""));
+                writeHighlightsCache(data);
+            } catch (e) {
+                if (attempt < RETRY_DELAYS_MS.length) {
+                    setTimeout(tryFetch, RETRY_DELAYS_MS[attempt++]);
+                } else {
+                    // 重試用完：保留目前可點選的內容，不再顯示「同步中」
+                    clearTimeout(fallbackTimer);
+                    if (!showingOptions) showFallback("精選主題");
+                    else if (!cached) setStamp("精選主題");
+                }
+            }
+        }
+        tryFetch();
     }
 
     function mountFloatingWidgetIfNeeded() {
