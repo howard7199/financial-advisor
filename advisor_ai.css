@@ -565,3 +565,12 @@
         height: calc(100vh - 92px) !important;
     }
 }
+
+/* 英文新聞標題下方的中文翻譯 */
+.news-live-zh {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.78rem;
+    color: #94A3B8;
+    line-height: 1.45;
+}

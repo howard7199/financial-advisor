@@ -131,7 +131,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        message: text,
+                        message: text + "\n\n（請一律使用繁體中文回答；若引用英文新聞或專有名詞，請附上中文說明。）",
                         session_id: getSessionId(),
                     }),
                 });
@@ -231,6 +231,56 @@
         } catch (e) { /* 無痕模式等無法寫入時略過 */ }
     }
 
+    // ── 英文新聞標題自動附上繁體中文翻譯（結果快取於瀏覽器，避免重複翻譯） ──
+    const TRANSLATE_CACHE_KEY = "sinopac_evonne_title_zh_v1";
+    const TRANSLATE_TIMEOUT_MS = 6000;
+    const translateInFlight = {};
+
+    function needsTranslation(text) {
+        return !!text && !/[\u3400-\u9fff]/.test(text) && /[A-Za-z]{3,}/.test(text);
+    }
+
+    function loadTranslateCache() {
+        try {
+            return JSON.parse(localStorage.getItem(TRANSLATE_CACHE_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveTranslation(text, zh) {
+        try {
+            const c = loadTranslateCache();
+            c[text] = zh;
+            const keys = Object.keys(c);
+            if (keys.length > 200) keys.slice(0, keys.length - 200).forEach((k) => delete c[k]);
+            localStorage.setItem(TRANSLATE_CACHE_KEY, JSON.stringify(c));
+        } catch (e) { /* 無法寫入時略過 */ }
+    }
+
+    function translateToZh(text) {
+        if (translateInFlight[text]) return translateInFlight[text];
+        const cached = loadTranslateCache()[text];
+        if (cached) return (translateInFlight[text] = Promise.resolve(cached));
+        const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-TW&dt=t&q=" + encodeURIComponent(text);
+        translateInFlight[text] = fetchWithTimeout(url, TRANSLATE_TIMEOUT_MS)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+                const zh = d && Array.isArray(d[0]) ? d[0].map((s) => (s && s[0]) || "").join("").trim() : "";
+                if (zh && zh !== text) {
+                    saveTranslation(text, zh);
+                    return zh;
+                }
+                delete translateInFlight[text];
+                return "";
+            })
+            .catch(() => {
+                delete translateInFlight[text];
+                return "";
+            });
+        return translateInFlight[text];
+    }
+
     function renderHighlightItems(containerEl, items, askCallback, promptBuilder, hint) {
         containerEl.innerHTML = "";
         items.forEach((it) => {
@@ -238,6 +288,20 @@
             item.className = "news-live-item";
             item.innerHTML = `<span class="news-live-cat">${escapeHtml(it.category)}</span>${escapeHtml(it.title)}`;
             item.title = hint;
+            if (needsTranslation(it.title)) {
+                const zhLine = document.createElement("span");
+                zhLine.className = "news-live-zh";
+                zhLine.textContent = "翻譯中…";
+                item.appendChild(zhLine);
+                translateToZh(it.title).then((zh) => {
+                    if (zh) {
+                        it.zh = zh;
+                        zhLine.textContent = zh;
+                    } else {
+                        zhLine.remove();
+                    }
+                });
+            }
             item.addEventListener("click", () => {
                 if (askCallback) askCallback(promptBuilder(it));
             });
@@ -248,7 +312,7 @@
     function loadLiveHighlights(containerEl, stampEl, askCallback) {
         if (!containerEl) return;
         const setStamp = (t) => { if (stampEl) stampEl.textContent = t; };
-        const newsPrompt = (it) => `請幫我解析這則最新財經新聞：「${it.title}」，背後的市場關鍵重點以及對投資人有哪些觀察與啟示？`;
+        const newsPrompt = (it) => `請幫我解析這則最新財經新聞：「${it.title}」${it.zh ? `（中文翻譯：${it.zh}）` : ""}，背後的市場關鍵重點以及對投資人有哪些觀察與啟示？`;
         const topicPrompt = (it) => `請幫我整理當下最新的「${it.title}」重點，以及對投資人有哪些觀察與啟示？`;
         const newsHint = "點擊讓 AI 為您深度解析這則財經時事的市場重點與啟示";
         const topicHint = "點擊讓 AI 為您整理這個主題的最新重點";
