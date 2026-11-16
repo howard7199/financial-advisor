@@ -131,7 +131,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        message: text + "\n\n（請一律使用繁體中文回答；若引用英文新聞或專有名詞，請附上中文說明。）",
+                        message: text + "\n\n（回答規範：1. 一律使用繁體中文回答，引用英文新聞或專有名詞時請附上中文說明。2. 嚴格禁止推薦或點名任何個股名稱、股票代號、ETF 代號或特定金融商品名稱；提及新聞中的公司時，請改用產業層級的描述（例如「半導體龍頭企業」）。3. 不得預測個別證券漲跌、不得保證獲利、不得有任何投資勸誘，只提供一般性的市場觀念與金融知識。4. 若使用者詢問個別標的、買賣時機或具體配置建議，請引導他直接聯繫劉怡汎業務副理（LINE：evonne32016）一對一諮詢。）",
                         session_id: getSessionId(),
                     }),
                 });
@@ -199,11 +199,28 @@
         return fetch(url, ctrl ? { signal: ctrl.signal } : {}).finally(() => clearTimeout(timer));
     }
 
+    // 新聞標題附上來源；API 標題常以「 - 來源」結尾，拆開後另外顯示
+    function cleanHeadline(category, h) {
+        let title = String(h.title || "").trim();
+        let source = String(h.source || "").trim();
+        if (source) {
+            const suffix = " - " + source;
+            while (title.endsWith(suffix)) title = title.slice(0, -suffix.length).trim();
+        } else {
+            const m = title.match(/^(.*\S)\s+-\s+([^-]{2,30})$/);
+            if (m && /[\u3400-\u9fff]/.test(m[2])) {
+                title = m[1];
+                source = m[2].trim();
+            }
+        }
+        return { category: category, title: title, source: source || "外電", isNews: true };
+    }
+
     function groupsToItems(groups) {
         const items = [];
         (groups || []).forEach((g) => {
             (g.headlines || []).slice(0, 3).forEach((h) => {
-                if (h && h.title) items.push({ category: g.category, title: h.title });
+                if (h && h.title) items.push(cleanHeadline(g.category, h));
             });
         });
         return items;
@@ -301,6 +318,20 @@
                         zhLine.remove();
                     }
                 });
+            }
+            if (it.isNews) {
+                const src = document.createElement("span");
+                src.className = "news-live-src";
+                src.appendChild(document.createTextNode("（來源：" + it.source + "）"));
+                const link = document.createElement("a");
+                link.href = "https://news.google.com/search?q=" + encodeURIComponent(it.title) + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant";
+                link.target = "_blank";
+                link.rel = "noopener";
+                link.textContent = "查看原文 ↗";
+                link.title = "在 Google 新聞開啟這則新聞的原始報導";
+                link.addEventListener("click", (e) => e.stopPropagation());
+                src.appendChild(link);
+                item.appendChild(src);
             }
             item.addEventListener("click", () => {
                 if (askCallback) askCallback(promptBuilder(it));

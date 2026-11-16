@@ -574,3 +574,17 @@
     color: #94A3B8;
     line-height: 1.45;
 }
+
+/* 新聞來源與原文連結 */
+.news-live-src {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.72rem;
+    color: #94A3B8;
+}
+
+.news-live-src a {
+    color: #7DD3FC;
+    margin-left: 6px;
+    text-decoration: underline;
+}
