@@ -433,7 +433,6 @@
             <div class="ai-bottom-actions">
                 <div class="ai-bottom-links">
                     <a class="ai-mini-cta ai-mini-cta-line" href="https://line.me/ti/p/~evonne32016" target="_blank">📱 加怡汎 LINE</a>
-                    <a class="ai-mini-cta ai-mini-cta-radar" href="https://line.me/R/ti/p/@599erudf" target="_blank">🎯 AI 雷達助理</a>
                     <a class="ai-mini-cta ai-mini-cta-open" href="online_open.html">📝 線上開戶</a>
                 </div>
             </div>
