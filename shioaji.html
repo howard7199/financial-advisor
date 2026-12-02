@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Shioaji & Shioaji Pro 專區｜永豐金證券 AI Agent 看盤與 API 程式交易開戶指南｜劉怡汎</title>
+<meta content="Shioaji 與 Shioaji Pro 開戶與開通指南：Shioaji 是永豐金證券提供的交易 API，Shioaji Pro 是內建 AI Agent 的跨平台看盤下單 App（支援 Mac、Windows、Linux）。整理永豐開戶、API Key 申請、API 簽署與模擬測試、憑證設定步驟。永豐金證券天母分公司劉怡汎業務副理協助開戶與期貨帳戶加開。" name="description"/>
+<meta content="Shioaji,Shioaji Pro,Shioaji 開戶,Shioaji 營業員,Shioaji Pro 教學,Shioaji AI Agent,Shioaji API Key,Shioaji 模擬測試,Shioaji 憑證,Shioaji Mac,永豐 API,永豐 API 開戶,永豐程式交易,程式交易開戶,量化交易,AI Agent 交易,Mac 台股看盤下單,永豐金證券,天母分公司,劉怡汎,理財專員,期貨開戶" name="keywords"/>
+<meta content="劉怡汎" name="author"/>
+<meta content="index, follow, max-image-preview:large" name="robots"/>
+<link href="styles.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<link rel="canonical" href="https://howard7199.github.io/financial-advisor/shioaji.html"/>
+<meta property="og:type" content="article"/>
+<meta property="og:title" content="Shioaji & Shioaji Pro 專區｜永豐金證券 AI Agent 看盤與 API 程式交易開戶指南"/>
+<meta property="og:description" content="從永豐開戶、API Key 申請、簽署與模擬測試到開始使用 Shioaji Pro 的完整步驟整理。天母分公司劉怡汎業務副理協助開戶。"/>
+<meta property="og:image" content="https://howard7199.github.io/financial-advisor/images/hero_workspace.png"/>
+<meta property="og:url" content="https://howard7199.github.io/financial-advisor/shioaji.html"/>
+<meta property="og:locale" content="zh_TW"/>
+<meta property="og:site_name" content="劉怡汎理財顧問 | 永豐金證券天母分公司"/>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "FinancialService",
+      "@id": "https://howard7199.github.io/financial-advisor/#branch",
+      "name": "永豐金證券 天母分公司",
+      "description": "永豐金證券天母分公司，劉怡汎業務副理（理財專員）提供證券開戶、期貨與選擇權開戶、複委託、ETF定期定額、基金、FCN、Shioaji 程式交易開戶協助與客製化資產配置服務，服務天母、士林、北投地區。",
+      "url": "https://howard7199.github.io/financial-advisor/",
+      "image": "https://howard7199.github.io/financial-advisor/images/advisor_photo.jpg",
+      "logo": "https://howard7199.github.io/financial-advisor/images/yf_shield_logo.png",
+      "telephone": "+886-2-8866-3442",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "忠誠路一段60號2樓、62號2樓",
+        "addressLocality": "士林區",
+        "addressRegion": "台北市",
+        "postalCode": "111",
+        "addressCountry": "TW"
+      },
+      "hasMap": "https://maps.google.com/maps?q=111台北市士林區忠誠路一段60號2樓",
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "08:00",
+          "closes": "16:30"
+        }
+      ],
+      "areaServed": [
+        {"@type": "Place", "name": "天母"},
+        {"@type": "Place", "name": "士林區"},
+        {"@type": "Place", "name": "北投區"},
+        {"@type": "Place", "name": "石牌"},
+        {"@type": "Place", "name": "明德"},
+        {"@type": "Place", "name": "奇岩"},
+        {"@type": "Place", "name": "關渡"},
+        {"@type": "Place", "name": "竹圍"},
+        {"@type": "Place", "name": "紅樹林"},
+        {"@type": "Place", "name": "淡水區"}
+      ],
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "永豐金證券",
+        "url": "https://www.sinotrade.com.tw/"
+      },
+      "employee": {
+        "@id": "https://howard7199.github.io/financial-advisor/#evonne"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://howard7199.github.io/financial-advisor/#evonne",
+      "name": "劉怡汎",
+      "jobTitle": ["業務副理", "理財專員"],
+      "description": "永豐金證券天母分公司業務副理（理財專員），協助證券、期貨開戶與 Shioaji 程式交易開戶流程說明。",
+      "image": "https://howard7199.github.io/financial-advisor/images/advisor_photo.jpg",
+      "url": "https://howard7199.github.io/financial-advisor/financial_advisor.html",
+      "telephone": "+886-910-675-230",
+      "sameAs": ["https://line.me/ti/p/~evonne32016"],
+      "worksFor": {
+        "@id": "https://howard7199.github.io/financial-advisor/#branch"
+      },
+      "knowsAbout": ["證券開戶", "期貨開戶", "選擇權交易", "Shioaji", "Shioaji Pro", "程式交易開戶", "ETF定期定額", "複委託海外投資"]
+    },
+    {
+      "@type": "Article",
+      "headline": "Shioaji & Shioaji Pro 專區｜永豐金證券 AI Agent 看盤與 API 程式交易開戶指南",
+      "description": "Shioaji 與 Shioaji Pro 開戶與開通指南：永豐開戶、API Key 申請、API 簽署與模擬測試、憑證設定步驟整理。",
+      "author": {
+        "@id": "https://howard7199.github.io/financial-advisor/#evonne"
+      },
+      "publisher": {
+        "@id": "https://howard7199.github.io/financial-advisor/#branch"
+      },
+      "image": "https://howard7199.github.io/financial-advisor/images/hero_workspace.png",
+      "inLanguage": "zh-TW",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02",
+      "about": [
+        {"@type": "SoftwareApplication", "name": "Shioaji", "applicationCategory": "FinanceApplication", "url": "https://sinotrade.github.io/zh/"},
+        {"@type": "SoftwareApplication", "name": "Shioaji Pro", "applicationCategory": "FinanceApplication", "operatingSystem": "macOS, Windows, Linux", "url": "https://sinotrade.github.io/shioaji-pro-app/"}
+      ],
+      "mainEntityOfPage": "https://howard7199.github.io/financial-advisor/shioaji.html"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首頁",
+          "item": "https://howard7199.github.io/financial-advisor/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Shioaji & Shioaji Pro 專區",
+          "item": "https://howard7199.github.io/financial-advisor/shioaji.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Shioaji 是什麼？",
+          "acceptedAnswer": {"@type": "Answer", "text": "Shioaji 是永豐金證券提供的交易 API，可用 Python 或任何能呼叫 HTTP 的程式語言，交易股票、期貨、選擇權與組合單。"}
+        },
+        {
+          "@type": "Question",
+          "name": "Shioaji Pro 和 Shioaji API 有什麼不同？",
+          "acceptedAnswer": {"@type": "Answer", "text": "Shioaji Pro 是安裝在電腦上的看盤下單 App，內建 AI Agent，不需要自己寫程式；Shioaji API 是給會寫程式的使用者，自行開發交易程式使用。兩者都需要永豐金證券帳戶與 API Key。"}
+        },
+        {
+          "@type": "Question",
+          "name": "使用 Shioaji 需要先開戶嗎？",
+          "acceptedAnswer": {"@type": "Answer", "text": "需要。依永豐金證券官方文件，使用 Shioaji 必須擁有永豐金證券帳戶，交割帳戶為永豐銀行；要交易期貨、選擇權，另外需要期貨帳戶。"}
+        },
+        {
+          "@type": "Question",
+          "name": "Shioaji Pro 可以在 Mac 上使用嗎？",
+          "acceptedAnswer": {"@type": "Answer", "text": "可以。依官方頁面，Shioaji Pro 支援 macOS 13.3 以上（Apple Silicon 與 Intel），也提供 Windows 10／11 與 Linux 安裝檔。"}
+        },
+        {
+          "@type": "Question",
+          "name": "Shioaji 的 API Key 要去哪裡申請？",
+          "acceptedAnswer": {"@type": "Answer", "text": "登入永豐金證券網站，在「個人服務」底下的「API 管理」新增 API Key，需以手機或 Email 進行身份驗證，並勾選要開放的權限。Secret Key 只會顯示一次，請自行妥善保存。"}
+        },
+        {
+          "@type": "Question",
+          "name": "為什麼要做 API 簽署與模擬測試？",
+          "acceptedAnswer": {"@type": "Answer", "text": "依官方文件，正式下單前需先在簽署中心完成 API 下單簽署，並在模擬環境完成測試下單；證券與期貨需分開測試，審核通過後才能在正式環境下單。"}
+        },
+        {
+          "@type": "Question",
+          "name": "Shioaji Pro 的 AI Agent 會自己下單嗎？",
+          "acceptedAnswer": {"@type": "Answer", "text": "依官方說明，交易權限預設為逐筆核可，每一筆下單都需要使用者核可，也可以設定為只能分析、不下單。AI 分析僅供參考，不構成投資建議。"}
+        },
+        {
+          "@type": "Question",
+          "name": "可以指定天母分公司劉怡汎作為服務營業員嗎？",
+          "acceptedAnswer": {"@type": "Answer", "text": "可以。已有永豐銀行帳戶者，可使用本頁的業務員專屬開戶連結，系統會自動帶入天母分公司劉怡汎；沒有永豐銀行帳戶者，請走四合一開戶並在推薦代碼填入 004794。"}
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link href="advisor_ai.css?v=20261116v9" rel="stylesheet"/>
+<link rel="icon" href="images/favicon_yf.png?v=20261116" type="image/png"/>
+<link rel="apple-touch-icon" href="images/advisor_photo.jpg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Shioaji & Shioaji Pro 專區｜永豐金證券 AI Agent 看盤與 API 程式交易開戶指南"/>
+<meta name="twitter:description" content="從永豐開戶、API Key 申請、簽署與模擬測試到開始使用 Shioaji Pro 的完整步驟整理。"/>
+<meta name="twitter:image" content="https://howard7199.github.io/financial-advisor/images/hero_workspace.png"/>
+<style>
+    .sj-note { font-size: 0.92rem; color: #475569; line-height: 1.7; background: #F8FAFC; border-left: 4px solid #94A3B8; padding: 0.9rem 1.1rem; border-radius: 8px; margin: 0 0 2rem; }
+    .sj-source { font-size: 0.85rem; color: #475569; line-height: 1.7; background: #F8FAFC; border-left: 3px solid #94A3B8; padding: 0.75rem 1rem; margin: 0.75rem 0 1.5rem; border-radius: 6px; }
+    .sj-source a, .sj-note a { color: #1E40AF; text-decoration: underline; }
+    .sj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; margin: 1.2rem 0 1.8rem; }
+    .sj-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1.3rem 1.2rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); }
+    .sj-card-icon { font-size: 1.8rem; margin-bottom: 0.4rem; }
+    .sj-card h4 { font-size: 1.08rem; color: #0F172A; margin: 0 0 0.5rem; font-weight: 700; }
+    .sj-card p { font-size: 0.95rem; color: #475569; line-height: 1.7; margin: 0; }
+    .sj-table-wrap { overflow-x: auto; margin: 1rem 0 1.8rem; }
+    .sj-table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 0.97rem; }
+    .sj-table th, .sj-table td { border: 1px solid #E2E8F0; padding: 0.85rem 1rem; text-align: left; vertical-align: top; line-height: 1.6; }
+    .sj-table thead th { background: #1E3A8A; color: #FFFFFF; font-weight: 700; }
+    .sj-table tbody th { background: #F1F5F9; color: #0F172A; width: 22%; }
+    .sj-steps { counter-reset: sjstep; margin: 1.2rem 0 2rem; padding: 0; list-style: none; }
+    .sj-step { position: relative; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1.3rem 1.3rem 1.3rem 4.4rem; margin-bottom: 1.1rem; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); }
+    .sj-step::before { counter-increment: sjstep; content: counter(sjstep); position: absolute; left: 1.2rem; top: 1.2rem; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: linear-gradient(135deg, #2563EB, #1E3A8A); color: #FFFFFF; font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; justify-content: center; }
+    .sj-step h4 { margin: 0 0 0.5rem; font-size: 1.12rem; color: #0F172A; font-weight: 700; }
+    .sj-step p, .sj-step li { font-size: 0.96rem; color: #475569; line-height: 1.75; }
+    .sj-step ul { margin: 0.3rem 0 0.6rem 1.1rem; padding: 0; }
+    .sj-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin-top: 0.8rem; }
+    .sj-path { border: 1px dashed #CBD5E1; border-radius: 12px; padding: 1rem; background: #F8FAFC; display: flex; flex-direction: column; }
+    .sj-path strong { color: #0F172A; display: block; margin-bottom: 0.35rem; }
+    .sj-path p { font-size: 0.9rem; margin: 0 0 0.8rem; }
+    .sj-btn { display: inline-block; margin-top: auto; text-align: center; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+    .sj-btn-primary { background: linear-gradient(135deg, #B91C1C, #991B1B); color: #FFFFFF; box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25); }
+    .sj-btn-outline { border: 2px solid #1E3A8A; color: #1E3A8A; background: #FFFFFF; }
+    .sj-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.6rem; }
+    .sj-links a { font-size: 0.9rem; color: #1E40AF; text-decoration: underline; }
+    .sj-risk { font-size: 0.9rem; color: #7F1D1D; line-height: 1.8; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; padding: 1rem 1.2rem; margin: 2rem 0 1rem; }
+    .sj-faq details { border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.9rem 1.1rem; margin-bottom: 0.7rem; background: #FFFFFF; }
+    .sj-faq summary { cursor: pointer; font-weight: 700; color: #0F172A; font-size: 1rem; }
+    .sj-faq details p { margin: 0.6rem 0 0; color: #475569; line-height: 1.75; font-size: 0.95rem; }
+    @media (max-width: 600px) {
+        .sj-step { padding: 1.1rem 1rem 1.1rem 3.6rem; }
+        .sj-step::before { left: 0.9rem; width: 2rem; height: 2rem; font-size: 1rem; }
+    }
+</style>
+</head>
+<body style="padding-top: 140px;">
+<!-- Navigation -->
+<nav class="navbar" id="navbar" >
+<div class="nav-container">
+
+<a class="logo-link" href="index.html" style="display: flex; align-items: center; text-decoration: none; gap: 12px;">
+<img alt="劉怡汎 專屬守護標誌" src="images/yf_shield_logo.png?v=20261116" width="46" height="46" style="width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.35));"/>
+<div style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start;">
+<span style="font-weight: 700; font-size: 1.25rem; color: #ffffff; letter-spacing: 2px; line-height: 1.15;">劉怡汎<span style="font-size: 0.8rem; font-weight: 500; letter-spacing: 1px; margin-left: 6px; opacity: 0.9;">業務副理</span></span>
+<span style="font-size: 0.75rem; color: #CBD5E1; letter-spacing: 0.5px; font-weight: 500;">永豐金證券 天母分公司</span>
+</div>
+</a>
+
+<div class="nav-menu" id="navMenu">
+<a class="nav-link" href="index.html#about">關於專員</a>
+<a class="nav-link" href="index.html#services">服務項目</a>
+<a class="nav-link nav-ai-link" href="ai_advisor.html">🤖 AI 理財導覽</a>
+<a class="nav-link" href="index.html#calculator">理財試算</a>
+<a class="nav-link" href="index.html#faq">常見問題</a>
+<a class="nav-cta" href="online_open.html" style="background: linear-gradient(135deg, #B91C1C, #991B1B); color: white; padding: 0.5rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 15px rgba(185, 28, 28, 0.3);">立即開戶</a>
+</div>
+</div>
+</nav>
+<!-- Hero -->
+<header class="product-page-hero">
+<div class="container">
+<h1 class="product-page-hero-title">Shioaji &amp; Shioaji Pro 專區</h1>
+<p class="product-page-hero-subtitle">永豐金證券 AI Agent 看盤與 API 程式交易開戶指南</p>
+</div>
+</header>
+<!-- Content -->
+<main class="product-page-main container">
+<div class="product-page-content-card glass">
+<section class="detail-page" id="shioaji">
+<div class="product-page-list">
+
+<div class="sj-note">
+📌 本頁為<strong>永豐金證券天母分公司 業務副理 劉怡汎</strong>的個人服務頁，整理 Shioaji 相關的開戶與開通步驟。Shioaji／Shioaji Pro 的產品功能、規格與使用條款，<strong>一律以永豐金證券官方網站公告為準</strong>，本頁引用處皆附上官方出處連結。
+</div>
+
+<h2 class="product-page-h3" id="what-is-shioaji">Shioaji 是什麼？</h2>
+<p>Shioaji 是永豐金證券推出的<strong>交易 API（程式交易介面）</strong>。會寫程式的投資人，可以用 Python 或其他程式語言，自行串接行情、查詢帳務與送出委託，打造屬於自己的交易程式。</p>
+<div class="sj-source"><strong>資料來源：</strong><a href="https://sinotrade.github.io/zh/" target="_blank" rel="noopener">Shioaji 官方文件</a>，原文摘錄：<br/>「Shioaji 是永豐金證券提供的交易 API，為您打造一個完整且易於上手的平台，讓您能夠進入台灣金融市場。作為跨語言、跨平台的通用交易平台，您可以用 Python 原生綁定、或是使用任何能呼叫 HTTP 的語言（JavaScript/TypeScript、Go、C/C++、C#、Rust、Java/Kotlin），打造屬於您自己的交易模型，來交易股票、期貨、選擇權與組合單。」</div>
+
+<h2 class="product-page-h3" id="what-is-shioaji-pro">Shioaji Pro 是什麼？</h2>
+<p>Shioaji Pro 是永豐金證券以 Shioaji 為基礎推出的<strong>電腦版看盤下單 App，內建 AI Agent</strong>，不需要自己寫程式就能使用。官方標語為「AI Agent × Shioaji，開創你的交易 Pro 世代」。</p>
+<div class="sj-source"><strong>資料來源：</strong><a href="https://sinotrade.github.io/shioaji-pro-app/" target="_blank" rel="noopener">Shioaji Pro 官方介紹頁</a>，原文摘錄：<br/>「它幫你研究、幫你回測、幫你做出想要的畫面，還會從你每天的操作學會你的習慣。每一筆下單都需要你的核可。」<br/>「AI Agent 用的是你自己在 App 設定裡登入的 AI 服務，用量算在你的方案。」</div>
+
+<p>依官方介紹頁，Shioaji Pro 的主要功能包括：</p>
+<div class="sj-grid">
+    <div class="sj-card">
+        <div class="sj-card-icon">💻</div>
+        <h4>跨平台、Mac 也能用</h4>
+        <p>支援 macOS 13.3 以上（Apple Silicon、Intel），也提供 Windows 10／11 與 Linux 安裝檔；第一次開啟預設連到模擬環境。</p>
+    </div>
+    <div class="sj-card">
+        <div class="sj-card-icon">🤖</div>
+        <h4>內建 AI Agent</h4>
+        <p>用一句話請它排看盤版面、寫自訂指標、把交易想法寫成策略並做歷史回測；也能建立排程，在盤前、盤後幫你整理資訊。</p>
+    </div>
+    <div class="sj-card">
+        <div class="sj-card-icon">⚖️</div>
+        <h4>資產配置偏離檢查</h4>
+        <p>由你自己設定目標比例，Agent 讀取持倉計算目前偏離多少；官方註明「比例和規則都由你決定，Agent 不推薦標的」。</p>
+    </div>
+    <div class="sj-card">
+        <div class="sj-card-icon">📊</div>
+        <h4>完整看盤下單功能</h4>
+        <p>閃電下單價格梯、觸價單與停損停利、條件單管理、在 K 線上掛單改價，整股與盤中零股可在同一個面板切換。</p>
+    </div>
+</div>
+
+<h2 class="product-page-h3" id="compare">Shioaji Pro 與 Shioaji API，我適合哪一個？</h2>
+<div class="sj-table-wrap">
+<table class="sj-table">
+    <thead>
+        <tr><th>比較項目</th><th>Shioaji Pro（App）</th><th>Shioaji API（程式介面）</th></tr>
+    </thead>
+    <tbody>
+        <tr><th>適合對象</th><td>想用電腦看盤下單、希望 AI 協助整理資訊與回測的投資人</td><td>會寫程式、想自行開發交易程式或量化策略的使用者</td></tr>
+        <tr><th>需要寫程式嗎</th><td>不需要，安裝 App 後用介面與對話操作</td><td>需要（Python 或其他能呼叫 HTTP 的語言）</td></tr>
+        <tr><th>使用方式</th><td>下載安裝 App，填入 API Key 與 Secret Key 登入</td><td>安裝 Shioaji 套件，在程式中使用 API Key 登入</td></tr>
+        <tr><th>共同條件</th><td colspan="2">都需要<strong>永豐金證券帳戶</strong>（交割帳戶為永豐銀行）、<strong>API Key</strong>，並完成<strong>API 簽署與模擬測試</strong>；交易期貨、選擇權需另開期貨帳戶</td></tr>
+    </tbody>
+</table>
+</div>
+
+<h2 class="product-page-h3" id="safety">官方說明的安全機制</h2>
+<ul class="product-page-ul">
+    <li><strong>不必交出帳號密碼</strong>：App 與 Agent 使用你另外建立的 API Key，可分開勾選「行情／資料、帳務、交易、正式環境」權限，並可綁定 IP、設定到期時間。</li>
+    <li><strong>交易權限三選一</strong>：僅分析（只查詢不下單）、逐筆確認（每一筆下單都需要你的核可）、Auto（需在正式環境另行授權，且僅限當次連線）。</li>
+    <li><strong>正式環境獨立核可視窗</strong>：由 App 另外開啟、Agent 無法代按；報價跳動或超過 15 秒未核准，該筆會退回。</li>
+    <li><strong>模擬與正式分開</strong>：排程任務綁定環境，模擬的任務不會跑到正式帳戶；單筆數量、金額等風控上限，Agent 也要遵守。</li>
+</ul>
+<div class="sj-source"><strong>資料來源：</strong><a href="https://sinotrade.github.io/shioaji-pro-app/" target="_blank" rel="noopener">Shioaji Pro 官方介紹頁〈為什麼可以放心交給它〉</a>。實際功能以官方最新版本為準。</div>
+
+<h2 class="product-page-h3" id="steps">從開戶到開始使用：4 個步驟</h2>
+<ol class="sj-steps">
+    <li class="sj-step">
+        <h4>開立永豐金證券帳戶（交割帳戶為永豐銀行）</h4>
+        <p>依官方文件，使用 Shioaji 必須擁有永豐金證券帳戶，交割帳戶為永豐銀行。請依您目前的狀況選擇：</p>
+        <div class="sj-paths">
+            <div class="sj-path">
+                <strong>🏦 還沒有永豐銀行帳戶</strong>
+                <p>請走「四合一開戶」，一次開立永豐銀行（交割用）與證券帳戶；推薦代碼請填 <strong>004794</strong>。詳細步驟請看線上開戶專區。</p>
+                <a class="sj-btn sj-btn-outline" href="online_open.html">看四合一開戶步驟</a>
+            </div>
+            <div class="sj-path">
+                <strong>📋 已經有永豐銀行帳戶</strong>
+                <p>可直接開證券戶。此為業務員專屬連結，會自動帶入「天母分公司 劉怡汎」。</p>
+                <a class="sj-btn sj-btn-primary" href="https://www.sinotrade.com.tw/openact?strProd=0072&amp;strWeb=0098&amp;s=004794" target="_blank" rel="noopener">直接開證券戶</a>
+            </div>
+            <div class="sj-path">
+                <strong>📊 要交易期貨、選擇權</strong>
+                <p>需另開期貨帳戶。詢問「是否指定業務員」時選「是」，並輸入代碼 <strong>004794</strong>。</p>
+                <a class="sj-btn sj-btn-outline" href="https://www.sinotrade.com.tw/stfopenact?strProd=0002&amp;strWeb=0088&amp;s=004794" target="_blank" rel="noopener">期貨線上開戶</a>
+            </div>
+        </div>
+        <p style="margin-top: 0.8rem; font-size: 0.88rem; color: #DC2626; font-weight: 600;">⚠️ 請使用手機或電腦瀏覽器開啟開戶頁面，不要從 LINE 內直接打開。</p>
+    </li>
+    <li class="sj-step">
+        <h4>申請 API Key 與 Secret Key</h4>
+        <ul>
+            <li>登入永豐金證券網站 › 個人服務 › <strong>API 管理</strong> › 新增 API Key</li>
+            <li>以本人手機或 Email 完成身份驗證</li>
+            <li>勾選權限（行情／資料、帳務、交易、正式環境），官方建議綁定固定 IP</li>
+            <li><strong>Secret Key 只會顯示一次</strong>，請自行妥善保存，不要提供給任何人</li>
+        </ul>
+        <div class="sj-links"><a href="https://sinotrade.github.io/zh/tutor/prepare/token/" target="_blank" rel="noopener">官方教學：金鑰與憑證申請 ↗</a></div>
+    </li>
+    <li class="sj-step">
+        <h4>簽署 API 下單約定，並完成模擬測試</h4>
+        <ul>
+            <li>到「個人服務 › 簽署中心」，於證券類完成「API 證券下單簽署」；交易期貨、選擇權需在期貨類另外簽署</li>
+            <li>在模擬環境用想交易的商品各下一筆測試單，證券、期貨需分開測試</li>
+            <li>測試時段、審核時間與通過狀態，請以官方文件及簽署中心顯示為準</li>
+        </ul>
+        <div class="sj-links"><a href="https://sinotrade.github.io/zh/tutor/prepare/terms/" target="_blank" rel="noopener">官方教學：簽署與測試 ↗</a></div>
+    </li>
+    <li class="sj-step">
+        <h4>下載 Shioaji Pro（或安裝 Shioaji API）開始使用</h4>
+        <ul>
+            <li>Shioaji Pro：下載對應平台的安裝檔，填入 API Key、Secret Key，<strong>先選模擬環境</strong>熟悉操作</li>
+            <li>要切換到正式環境，需在 API 管理頁下載憑證，並於 App 的伺服器設定中匯入</li>
+            <li>寫程式的使用者：依官方文件安裝 Shioaji 套件</li>
+        </ul>
+        <div class="sj-links">
+            <a href="https://sinotrade.github.io/shioaji-pro-app/" target="_blank" rel="noopener">Shioaji Pro 官方介紹與下載 ↗</a>
+            <a href="https://sinotrade.github.io/zh/" target="_blank" rel="noopener">Shioaji API 官方文件 ↗</a>
+        </div>
+    </li>
+</ol>
+
+<h2 class="product-page-h3" id="my-service">我可以協助您的部分</h2>
+<ul class="product-page-ul">
+    <li><strong>開戶流程說明</strong>：依您是否已有永豐銀行帳戶、是否要交易期貨選擇權，說明該走哪一條開戶流程。</li>
+    <li><strong>開戶進度確認</strong>：開戶送出後通知我，我會協助確認帳戶狀態。</li>
+    <li><strong>期貨帳戶加開</strong>：需要交易期貨、選擇權時，協助說明期貨帳戶申辦流程。</li>
+    <li><strong>網站功能位置指引</strong>：API 管理、簽署中心等頁面在哪裡、要找哪一個項目。</li>
+</ul>
+<p style="font-size: 0.92rem; color: #64748B;">※ 程式撰寫、API 技術問題與 App 操作細節，請以 <a href="https://sinotrade.github.io/zh/" target="_blank" rel="noopener" style="color: #1E40AF; text-decoration: underline;">Shioaji 官方文件</a> 及官方公告的支援管道為準。</p>
+
+<h2 class="product-page-h3" id="faq">Shioaji 常見問題</h2>
+<div class="sj-faq">
+    <details>
+        <summary>Shioaji 是什麼？</summary>
+        <p>Shioaji 是永豐金證券提供的交易 API，可用 Python 或任何能呼叫 HTTP 的程式語言，交易股票、期貨、選擇權與組合單。</p>
+    </details>
+    <details>
+        <summary>Shioaji Pro 和 Shioaji API 有什麼不同？</summary>
+        <p>Shioaji Pro 是安裝在電腦上的看盤下單 App，內建 AI Agent，不需要自己寫程式；Shioaji API 是給會寫程式的使用者，自行開發交易程式使用。兩者都需要永豐金證券帳戶與 API Key。</p>
+    </details>
+    <details>
+        <summary>使用 Shioaji 需要先開戶嗎？</summary>
+        <p>需要。依永豐金證券官方文件，使用 Shioaji 必須擁有永豐金證券帳戶，交割帳戶為永豐銀行；要交易期貨、選擇權，另外需要期貨帳戶。</p>
+    </details>
+    <details>
+        <summary>Shioaji Pro 可以在 Mac 上使用嗎？</summary>
+        <p>可以。依官方頁面，Shioaji Pro 支援 macOS 13.3 以上（Apple Silicon 與 Intel），也提供 Windows 10／11 與 Linux 安裝檔。</p>
+    </details>
+    <details>
+        <summary>Shioaji 的 API Key 要去哪裡申請？</summary>
+        <p>登入永豐金證券網站，在「個人服務」底下的「API 管理」新增 API Key，需以手機或 Email 進行身份驗證，並勾選要開放的權限。Secret Key 只會顯示一次，請自行妥善保存。</p>
+    </details>
+    <details>
+        <summary>為什麼要做 API 簽署與模擬測試？</summary>
+        <p>依官方文件，正式下單前需先在簽署中心完成 API 下單簽署，並在模擬環境完成測試下單；證券與期貨需分開測試，審核通過後才能在正式環境下單。</p>
+    </details>
+    <details>
+        <summary>Shioaji Pro 的 AI Agent 會自己下單嗎？</summary>
+        <p>依官方說明，交易權限預設為逐筆核可，每一筆下單都需要使用者核可，也可以設定為只能分析、不下單。AI 分析僅供參考，不構成投資建議。</p>
+    </details>
+    <details>
+        <summary>可以指定天母分公司劉怡汎作為服務營業員嗎？</summary>
+        <p>可以。已有永豐銀行帳戶者，可使用本頁的業務員專屬開戶連結，系統會自動帶入天母分公司劉怡汎；沒有永豐銀行帳戶者，請走四合一開戶並在推薦代碼填入 004794。</p>
+    </details>
+</div>
+
+<div class="sj-risk">
+<strong>⚠️ 程式交易與 AI 工具風險提醒</strong><br/>
+1. 程式交易、條件單與任何自動化下單功能，可能因程式缺陷、網路中斷、行情延遲或第三方服務異常而失效或產生非預期結果，請務必先於模擬環境充分測試。<br/>
+2. AI Agent 之分析與操作僅供參考，不構成投資建議；策略回測結果係依歷史資料與簡化假設計算，不代表未來績效。<br/>
+3. 期貨及選擇權交易具高財務槓桿特性，可能產生極大損失，請慎重考量自身財務能力。<br/>
+4. 本頁僅為開戶與開通流程說明，不推介任何個別有價證券；所有交易決策與結果由投資人自行負責。
+</div>
+
+</div>
+</section>
+<div class="product-page-cta">
+<h3>想開始使用 Shioaji，先把帳戶準備好</h3>
+<a class="btn btn-primary" href="online_open.html" style="margin-right: 10px;">前往線上開戶專區</a>
+<a class="btn btn-outline" href="https://line.me/ti/p/~evonne32016" target="_blank" rel="noopener">加 LINE 詢問開戶流程</a>
+</div>
+<div style="text-align: center; margin-top: 2rem;">
+<a href="index.html" style="color: var(--primary-blue); text-decoration: none; font-weight: 500;">← 返回首頁</a>
+</div>
+</div>
+</main>
+<footer class="footer">
+<div class="container">
+<div class="footer-content">
+<div class="footer-section">
+<h4>永豐金證券天母分公司</h4>
+<p style="color: #94a3b8; line-height: 1.8;">
+                        業務副理：劉怡汎<br/>
+                        專業、誠信、量身打造的投資服務<br/>
+                        聯絡電話：<a href="tel:0910-675-230" style="color: #94a3b8; text-decoration: underline;">0910-675-230</a>
+                    </p>
+</div>
+<div class="footer-section">
+<h4>快速連結</h4>
+<a href="index.html#about">關於專員</a>
+<a href="index.html#services">服務項目</a>
+<a href="online_open.html">立即線上開戶</a>
+</div>
+<div class="footer-section">
+<h4>服務據點與客服</h4>
+<p style="color: #94a3b8; line-height: 1.6; margin-bottom: 15px;">
+<strong style="color: #fff;">9A9G 天母分公司</strong><br/>
+                        111台北市士林區忠誠路一段60號2樓、62號2樓<br/><span style="font-size: 0.85rem; color: #94a3b8; display: block; margin-top: 8px; line-height: 1.5;">📍 大北區專屬服務：深耕天母、士林、石牌、明德、北投、奇岩、關渡、竹圍、紅樹林等地，提供專業證券期貨開戶與理財顧問諮詢。</span>
+                        聯絡電話：<a href="tel:02-8866-3442" style="color: #94a3b8; text-decoration: underline;">(02)8866-3442</a><br/>
+                        總部客服：<a href="tel:0800-038-123" style="color: #94a3b8; text-decoration: underline;">0800-038-123</a><br/>
+                        服務時間：台股營業日 AM8:00~PM4:30
+                    </p>
+<div style="border-radius: 8px; overflow: hidden; height: 130px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+<iframe frameborder="0" height="100%" marginheight="0" marginwidth="0" scrolling="no" src="https://maps.google.com/maps?q=111台北市士林區忠誠路一段60號2樓&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed" width="100%"></iframe>
+</div>
+</div>
+<div class="footer-section" style="flex: 3;">
+<h4>重要風險聲明</h4>
+<p style="font-size: 0.8rem; color: #64748b; line-height: 1.6;">
+                        投資有風險，投資人應審慎評估。本網站資訊僅供參考，不構成任何投資建議。過去的績效不代表未來獲利。<br/>
+                        期貨及選擇權交易具高財務槓桿特性，可能產生極大損失，請慎重考量自身財務能力。<br/>
+<span style="white-space: nowrap;">114年金管證總字第0058號(永豐金證券)</span><br/>
+<span style="white-space: nowrap;">114年金管期總字第010號(委任期貨商永豐期貨)</span>
+</p>
+</div>
+</div>
+<div class="footer-bottom">
+<p>© 2026 劉怡汎理財顧問. All rights reserved.</p>
+</div>
+</div>
+</footer>
+<script>
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.style.boxShadow = '0 4px 15px rgba(0,0,0,0.1)';
+            } else {
+                navbar.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)';
+            }
+        });
+    </script>
+<script src="advisor_ai.js?v=20261116v9"></script>
+</body>
+</html>
